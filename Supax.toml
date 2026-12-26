@@ -1,0 +1,14 @@
+[package]
+name = "memory_map"
+version = "0.1.2"
+description = "Map memory pages from the operating system"
+license = "MIT"
+repository = "https://github.com/supax0/memory_map"
+
+[package.names]
+ar = "ربط_الذاكرة"
+
+[dependencies]
+
+[lib]
+path = "src/memory_map.sn"

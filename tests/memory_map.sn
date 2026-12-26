@@ -1,0 +1,21 @@
+// A page is mapped, protected, advised and unmapped.
+import memory_map;
+import std.panicking;
+
+@@test
+def the_page_size_is_a_power_of_two(): unit {
+    let page: uint = page_size();
+    assert(page > 0 && (page & (page - 1)) == 0);
+}
+
+@@cfg(any(target_os = "linux", target_os = "macos", target_os = "freebsd"))
+@@test
+def a_page_is_mapped_and_unmapped(): unit {
+    match mmap(page_size(), memory_protection_read_write()) with
+    | result.err(_) -> { assert(false); }
+    | result.ok(region) -> {
+        match mprotect(&region, memory_protection_read()) with | result.ok(_) -> { } | result.err(_) -> { assert(false); };
+        match madvise(&region, memory_advice_normal()) with | result.ok(_) -> { } | result.err(_) -> { assert(false); };
+        match munmap(&region) with | result.ok(_) -> { } | result.err(_) -> { assert(false); };
+    };
+}
